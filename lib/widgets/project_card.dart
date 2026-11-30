@@ -40,25 +40,19 @@ class ItemCard extends StatelessWidget {
             if (!ok || !context.mounted) return;
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const ProjectFormPage(),
-              ),
+              MaterialPageRoute(builder: (context) => const ProjectFormPage()),
             );
           } else if (item.name == "Lihat Artfolio") {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const ArtListScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const ArtListScreen()),
             );
           } else if (item.name == "Tambah Artfolio") {
             final ok = await ensureLoggedIn(context);
             if (!ok || !context.mounted) return;
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const ArtFormPage(),
-              ),
+              MaterialPageRoute(builder: (context) => const ArtFormPage()),
             );
           } else if (item.name == "Tambah Pengalaman") {
             Navigator.push(
@@ -81,9 +75,7 @@ class ItemCard extends StatelessWidget {
             if (!context.mounted) return;
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(
-                const SnackBar(content: Text("Berhasil logout!")),
-              );
+              ..showSnackBar(const SnackBar(content: Text("Berhasil logout!")));
           }
         },
         child: Container(

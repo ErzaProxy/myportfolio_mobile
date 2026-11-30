@@ -114,8 +114,9 @@ class _ArtListScreenState extends State<ArtListScreen> {
               itemCount: arts.length,
               itemBuilder: (context, index) {
                 final art = arts[index];
-                final imageUrl =
-                    art.url.startsWith('http') ? art.url : '$baseUrl${art.url}';
+                final imageUrl = art.url.startsWith('http')
+                    ? art.url
+                    : '$baseUrl${art.url}';
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),

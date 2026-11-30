@@ -12,7 +12,9 @@ class ArtDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final baseUrl = context.read<ApiClient>().baseUrl;
     final hasImage = art.url.trim().isNotEmpty;
-    final imageUrl = art.url.startsWith('http') ? art.url : '$baseUrl${art.url}';
+    final imageUrl = art.url.startsWith('http')
+        ? art.url
+        : '$baseUrl${art.url}';
 
     return Scaffold(
       appBar: AppBar(
