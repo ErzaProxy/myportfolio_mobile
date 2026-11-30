@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:myportfolio_mobile/screens/art_form_screen.dart';
+import 'package:myportfolio_mobile/screens/art_list_screen.dart';
 import 'package:myportfolio_mobile/screens/experience_form.dart';
 import 'package:myportfolio_mobile/screens/login_screen.dart';
 import 'package:myportfolio_mobile/screens/menu.dart';
@@ -35,7 +37,7 @@ class LeftDrawer extends StatelessWidget {
                 ),
                 Padding(padding: EdgeInsets.all(8)),
                 Text(
-                  "Catat seluruh proyek dan pengalaman portofoliomu di sini!",
+                  "Catat seluruh proyek, karya artfolio, dan pengalamanmu di sini!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 15,
@@ -46,7 +48,6 @@ class LeftDrawer extends StatelessWidget {
               ],
             ),
           ),
-          // 1. Opsi Home
           ListTile(
             leading: const Icon(Icons.home_outlined),
             title: const Text('Halaman Utama'),
@@ -57,7 +58,6 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
-          // 2. Opsi Lihat Proyek
           ListTile(
             leading: const Icon(Icons.folder_outlined),
             title: const Text('Lihat Proyek'),
@@ -70,7 +70,6 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
-          // 3. Opsi Tambah Proyek (Dilindungi Auth Guard)
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Tambah Proyek'),
@@ -85,7 +84,28 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
-          // 4. Tambah Pengalaman
+          ListTile(
+            leading: const Icon(Icons.palette_outlined),
+            title: const Text('Lihat Artfolio'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const ArtListScreen()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.add_photo_alternate_outlined),
+            title: const Text('Tambah Artfolio'),
+            onTap: () async {
+              final ok = await ensureLoggedIn(context);
+              if (!ok || !context.mounted) return;
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => const ArtFormPage()),
+              );
+            },
+          ),
           ListTile(
             leading: const Icon(Icons.work_outline),
             title: const Text('Tambah Pengalaman'),
@@ -99,7 +119,6 @@ class LeftDrawer extends StatelessWidget {
             },
           ),
           const Divider(),
-          // 5. Login / Logout reaktif
           if (!isLoggedIn)
             ListTile(
               leading: const Icon(Icons.login),

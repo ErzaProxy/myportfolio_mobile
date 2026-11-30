@@ -16,6 +16,13 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
+## Tautan Backend & API
+- **Repositori Backend Django:** `https://github.com/ErzaProxy/myportfolio`
+- **URL API Deployed (PWS):** `https://muhammad-raihan510-myportfolio.pws.cs.ui.ac.id`
+  - Projects: `GET / POST /api/v1/projects/`
+  - Artfolio: `GET / POST /api/v1/arts/`
+  - Auth Token: `POST /api/v1/auth/token/` & `POST /api/v1/auth/logout/`
+
 AI DISCLOSURE:
 ### TI7
 Model yang digunakan: Gemini 4 Argon
@@ -53,3 +60,19 @@ Jawaban Pertanyaan:
 3. Vertical layout menggunakan Column dengan CrossAxisAlignment.stretch dipilih pada experience form agar alur pengisian data dari atas ke bawah—mulai dari posisi, organisasi, deskripsi, tanggal, hingga URL dan tombol Simpan—mudah diikuti dan rapi di berbagai ukuran layar. Spacing widgets seperti Padding dan SizedBox berperan memberikan jarak antar-field serta jarak dari tepi layar supaya komponen tidak saling menempel dan tetap nyaman disentuh. Ketika ukuran layar sempit atau menyusut akibat munculnya on-screen keyboard, scrolling widget SingleChildScrollView membuat seluruh isi form dapat di-scroll sehingga mencegah error bottom overflow dan memastikan semua input field beserta tombol Simpan tetap mudah dijangkau.
 
 4. GlobalKey<FormState> berperan sebagai unique identifier yang menghubungkan tombol Simpan dengan state keseluruhan Form, validator berisi fungsi pengecekan aturan pada masing-masing TextFormField, dan _formKey.currentState!.validate() dipanggil saat tombol Simpan ditekan untuk menjalankan semua validator sekaligus serta memunculkan error message pada field yang tidak valid. Contoh nilai yang ditolak oleh validasi di experience form adalah required field yang hanya berisi whitespace ("   "), end date yang lebih awal daripada start date, atau format URL tanpa protokol seperti "ristek.cs.ui.ac.id". Memilih jenis input widget atau keyboardType (seperti TextInputType.url) saja belum cukup karena pengaturan keyboard hanya membantu kemudahan mengetik tanpa memblokir submission; pengguna tetap bisa membiarkan field kosong, mengetik spasi, atau melakukan paste teks dengan format yang salah sehingga validasi logika tetap dibutuhkan.
+
+## TI 9
+Model yang digunakan: Gemini 4 NEON
+* Membantu mengerjakan Assignment 9, khususnya mengadaptasi pola Tutorial 10 untuk bagian Artfolio (membuat model `Art` dengan `@JsonSerializable`, memperluas `ApiClient`, serta membuat `ArtListScreen`, `ArtDetailScreen`, dan `ArtFormPage` yang terautentikasi).
+* Membantu memperbaiki beberapa error saat menjalankan CI/CD di GitHub Actions, mulai dari folder `test` yang sempat hilang karena kosong, aturan linter `deprecated_member_use` di Flutter versi terbaru, hingga menyesuaikan versi AGP dan Gradle supaya `build_apk` berhasil hijau.
+* Membantu mengecek penyebab gambar dari Google Drive yang sempat gagal dimuat di Flutter Web (Chrome) akibat aturan CORS peramban.
+
+1. Penggunaan `@JsonSerializable(fieldRename: FieldRename.snake)` memastikan keamanan tipe data (*type safety*) dan secara otomatis memetakan properti `camelCase` di Dart (seperti `loveCount`, `isLoved`, dan `lovedByNames`) ke kunci JSON `snake_case` milik DRF (`love_count`, `is_loved`, `loved_by_names`), sementara `@JsonKey(includeToJson: false)` mengecualikan *field* baca-saja yang dikelola server seperti `id` saat proses serialisasi `POST`. Pada model `Art` milikku, pendekatan ini mencegah bug salah ketik nama *key* (misalnya menulis `'loveCount'` alih-alih `'love_count'` yang membuat jumlah *love* selalu terbaca `0`), *runtime type error* saat parsing JSON, serta mencegah pengiriman nilai `id: null` atau manipulasi *field* hasil perhitungan seperti `love_count` di dalam payload `POST /api/v1/arts/`.
+
+2. `Future` pada `FutureBuilder` wajib diinisialisasi di dalam `initState()` karena method `build()` di Flutter dapat dipanggil berulang kali setiap kali terjadi perubahan state, ukuran layar, atau *rebuild* widget induk; jika `getArts()` dipanggil langsung di dalam `build()`, aplikasi akan mengirim permintaan HTTP berulang-ulang ke server dan terus menampilkan *loading spinner* setiap kali layar di-render ulang. Sementara itu, `ApiClient` sebaiknya melempar `ApiException` daripada mengembalikan `null` pada respons non-2xx agar kegagalan jaringan atau penolakan server (seperti status `401` atau `400`) tidak disalahartikan sebagai daftar data kosong (`[]`), sehingga UI dapat menampilkan pesan kesalahan yang jelas melalui `snapshot.hasError` atau menangani *logout* otomatis saat token kedaluwarsa.
+
+3. `SessionAuthentication` bekerja secara *stateful* dengan menyimpan sesi di server dan mengandalkan *cookie* peramban beserta token CSRF untuk mengamankan permintaan tulis, sedangkan `TokenAuthentication` bersifat *stateless* dengan mengirimkan token unik secara eksplisit melalui header HTTP `Authorization: Token <key>` tanpa memerlukan *cookie* maupun CSRF. `myportfolio_mobile` menggunakan `TokenAuthentication` karena aplikasi mobile tidak berjalan di lingkungan *cookie* peramban sehingga autentikasi berbasis header jauh lebih ringkas dan lintas platform, sementara `SessionAuthentication` tetap diaktifkan di backend Django agar halaman web portofolio yang sudah memakai AJAX dan Browsable API dari tugas sebelumnya tetap berjalan normal tanpa gangguan.
+
+4. Dalam `.github/workflows/main.yaml`, job `build` berperan sebagai *Continuous Integration* (CI) menggunakan `very_good_workflows` yang di balik layar menjalankan perintah `setup` (`build_runner`), memeriksa kerapian format kode (`dart format --set-exit-if-changed`), melakukan analisis statis (`flutter analyze`), serta menjalankan pengujian (`flutter test`) beserta pengecekan cakupan kode; setelah `build` sukses (`needs: build`), job `build_apk` berperan sebagai *Continuous Delivery* (CD) yang mengompilasi aplikasi menjadi `app-release.apk` dan mengunggahnya sebagai artefak yang bisa diunduh. Berkas `*.g.dart` dimasukkan ke `.gitignore` karena merupakan kode hasil generasi otomatis dari kelas model yang rentan menimbulkan konflik *merge* di Git, sementara CI maupun developer lain dapat membuatnya ulang secara konsisten kapan saja lewat `dart run build_runner build`.
+
+

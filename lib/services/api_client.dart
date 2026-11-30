@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportfolio_mobile/config.dart';
+import 'package:myportfolio_mobile/models/art.dart';
 import 'package:myportfolio_mobile/models/project.dart';
 
 /// Exception ketika API mengembalikan status non-2xx.
@@ -25,6 +26,7 @@ class ApiClient {
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
+  // --- PROJECTS ---
   Future<List<Project>> getProjects() async {
     final response = await _client.get(
       _uri('/api/v1/projects/'),
@@ -55,6 +57,35 @@ class ApiClient {
     return Project.fromJson(decoded);
   }
 
+  // --- ARTFOLIO ---
+  Future<List<Art>> getArts() async {
+    final response = await _client.get(
+      _uri('/api/v1/arts/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded
+        .map((item) => Art.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Art> createArt(Art art, {required String token}) async {
+    final response = await _client.post(
+      _uri('/api/v1/arts/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(art.toJson()),
+    );
+    _ensureSuccess(response);
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return Art.fromJson(decoded);
+  }
+
+  // --- AUTH ---
   Future<String> obtainToken(String username, String password) async {
     final response = await _client.post(
       _uri('/api/v1/auth/token/'),
